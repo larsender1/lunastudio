@@ -1,0 +1,997 @@
+<!DOCTYPE html>
+<html lang="de" class="scroll-smooth">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Luna Studios | Webdesign & Entwicklung</title>
+    <meta name="description" content="Professionelles Webdesign aus Österreich. Luna Studios erstellt moderne, schnelle und verkaufsstarke Webseiten für Ihr Unternehmen.">
+    
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    
+    <!-- Font Awesome Icons -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    
+    <!-- Google Fonts -->
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;600;700;800&display=swap" rel="stylesheet">
+
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    colors: {
+                        brand: {
+                            dark: '#0f172a',    // Slate 900
+                            light: '#e2e8f0',   // Slate 200
+                            accent: '#38bdf8',  // Sky 400 (Das originale Atlas-Blau)
+                            secondary: '#6366f1' // Indigo 500
+                        }
+                    },
+                    fontFamily: {
+                        sans: ['Inter', 'sans-serif'],
+                    }
+                }
+            }
+        }
+    </script>
+
+    <style>
+        /* Custom Scrollbar */
+        ::-webkit-scrollbar {
+            width: 10px;
+        }
+        ::-webkit-scrollbar-track {
+            background: #0f172a;
+        }
+        ::-webkit-scrollbar-thumb {
+            background: #334155;
+            border-radius: 5px;
+        }
+        ::-webkit-scrollbar-thumb:hover {
+            background: #38bdf8;
+        }
+
+        /* Animation Utilities */
+        .reveal {
+            opacity: 0;
+            transform: translateY(30px);
+            transition: all 0.8s ease-out;
+        }
+        .reveal.active {
+            opacity: 1;
+            transform: translateY(0);
+        }
+
+        .gradient-text {
+            background: linear-gradient(to right, #38bdf8, #6366f1);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+        
+        /* Language Switcher Active State */
+        .lang-active {
+            opacity: 1;
+            transform: scale(1.1);
+            filter: grayscale(0%);
+        }
+        .lang-inactive {
+            opacity: 0.5;
+            filter: grayscale(100%);
+        }
+        .lang-inactive:hover {
+            opacity: 0.8;
+            filter: grayscale(0%);
+        }
+
+        /* Modal Transitions */
+        .modal-enter {
+            opacity: 0;
+            transform: scale(0.95);
+        }
+        .modal-enter-active {
+            opacity: 1;
+            transform: scale(1);
+            transition: opacity 300ms ease-out, transform 300ms ease-out;
+        }
+        .modal-exit {
+            opacity: 1;
+            transform: scale(1);
+        }
+        .modal-exit-active {
+            opacity: 0;
+            transform: scale(0.95);
+            transition: opacity 200ms ease-in, transform 200ms ease-in;
+        }
+
+        /* AI Section Glow */
+        .ai-glow {
+            box-shadow: 0 0 20px rgba(99, 102, 241, 0.3);
+        }
+        .ai-loader {
+            border: 3px solid rgba(255, 255, 255, 0.1);
+            border-left-color: #38bdf8;
+            border-radius: 50%;
+            width: 24px;
+            height: 24px;
+            animation: spin 1s linear infinite;
+            display: inline-block;
+            vertical-align: middle;
+            margin-right: 8px;
+        }
+        @keyframes spin {
+            to { transform: rotate(360deg); }
+        }
+    </style>
+</head>
+<body class="bg-brand-dark text-brand-light font-sans antialiased overflow-x-hidden">
+
+    <!-- Navigation -->
+    <nav class="fixed w-full z-50 bg-brand-dark/90 backdrop-blur-md border-b border-white/10 transition-all duration-300" id="navbar">
+        <div class="container mx-auto px-6 py-4 flex justify-between items-center">
+            <!-- Logo Area -->
+            <a href="#" class="flex items-center gap-3 group">
+                <span class="text-2xl font-bold tracking-tighter text-white">
+                    LUNA<span class="text-brand-accent">STUDIO</span>
+                </span>
+            </a>
+            
+            <!-- Desktop Menu -->
+            <div class="hidden md:flex space-x-8 items-center">
+                <a href="#home" class="hover:text-brand-accent transition-colors" data-i18n="nav_home">Start</a>
+                <a href="#services" class="hover:text-brand-accent transition-colors" data-i18n="nav_services">Leistungen</a>
+                <a href="#portfolio" class="hover:text-brand-accent transition-colors" data-i18n="nav_portfolio">Portfolio</a>
+                <a href="#ai-tool" class="hover:text-brand-accent transition-colors text-brand-secondary font-semibold"><i class="fas fa-magic mr-1"></i> AI Tool</a>
+                <a href="#process" class="hover:text-brand-accent transition-colors" data-i18n="nav_process">Ablauf</a>
+                <a href="#contact" class="px-5 py-2 bg-brand-accent text-brand-dark font-bold rounded-full hover:bg-white transition-colors" data-i18n="nav_contact_btn">
+                    Projekt starten
+                </a>
+                
+                <!-- Desktop Language Switcher (Flags) -->
+                <div class="flex items-center space-x-3 border-l border-white/20 pl-4 ml-2">
+                    <button onclick="switchLanguage('de')" class="lang-btn lang-active transition-all text-2xl" id="btn-de" title="Deutsch">🇩🇪</button>
+                    <button onclick="switchLanguage('en')" class="lang-btn lang-inactive transition-all text-2xl" id="btn-en" title="English">🇬🇧</button>
+                </div>
+            </div>
+
+            <!-- Mobile Menu Button -->
+            <button id="mobile-menu-btn" class="md:hidden text-2xl focus:outline-none">
+                <i class="fas fa-bars"></i>
+            </button>
+        </div>
+
+        <!-- Mobile Menu Overlay -->
+        <div id="mobile-menu" class="hidden md:hidden bg-brand-dark border-t border-white/10 absolute w-full">
+            <div class="flex flex-col px-6 py-4 space-y-4">
+                <a href="#home" class="mobile-link hover:text-brand-accent" data-i18n="nav_home">Start</a>
+                <a href="#services" class="mobile-link hover:text-brand-accent" data-i18n="nav_services">Leistungen</a>
+                <a href="#portfolio" class="mobile-link hover:text-brand-accent" data-i18n="nav_portfolio">Portfolio</a>
+                <a href="#ai-tool" class="mobile-link text-brand-secondary font-semibold"><i class="fas fa-magic mr-1"></i> AI Tool</a>
+                <a href="#process" class="mobile-link hover:text-brand-accent" data-i18n="nav_process">Ablauf</a>
+                <a href="#contact" class="mobile-link text-brand-accent font-bold" data-i18n="nav_contact_mobile">Kontakt</a>
+                
+                <!-- Mobile Language Switcher -->
+                <div class="flex items-center space-x-6 pt-4 border-t border-white/10 mt-2">
+                    <button onclick="switchLanguage('de')" class="text-3xl hover:scale-110 transition-transform">🇩🇪</button>
+                    <button onclick="switchLanguage('en')" class="text-3xl hover:scale-110 transition-transform">🇬🇧</button>
+                </div>
+            </div>
+        </div>
+    </nav>
+
+    <!-- Hero Section -->
+    <section id="home" class="relative min-h-screen flex items-center justify-center pt-20 overflow-hidden">
+        <!-- Background Elements -->
+        <div class="absolute top-0 left-0 w-full h-full overflow-hidden -z-10 opacity-20">
+            <div class="absolute top-1/4 left-1/4 w-96 h-96 bg-brand-accent rounded-full blur-[128px]"></div>
+            <div class="absolute bottom-1/4 right-1/4 w-96 h-96 bg-brand-secondary rounded-full blur-[128px]"></div>
+        </div>
+
+        <div class="container mx-auto px-6 text-center z-10 reveal">
+            <h1 class="text-5xl md:text-7xl font-extrabold mb-6 leading-tight">
+                <span data-i18n="hero_line1">Wir verwirklichen Ihre</span> <br>
+                <span class="gradient-text" data-i18n="hero_line2">digitale Vision.</span>
+            </h1>
+            <p class="text-xl md:text-2xl text-gray-400 mb-10 max-w-2xl mx-auto leading-relaxed" data-i18n="hero_subtext">
+                Luna Studio entwickelt maßgeschneiderte Websites, die nicht nur gut aussehen, sondern Ihr Geschäft voranbringen. Modern, schnell und effektiv.
+            </p>
+            <div class="flex flex-col md:flex-row gap-4 justify-center">
+                <a href="#portfolio" class="px-8 py-4 border border-white/20 hover:border-white text-white font-semibold rounded-full text-lg hover:bg-white/5 transition-all" data-i18n="hero_btn_work">
+                    Arbeiten ansehen
+                </a>
+            </div>
+        </div>
+    </section>
+
+    <!-- Neues Grid-Layout (Services & Advantages) -->
+    <section id="services" class="py-12 bg-brand-dark scroll-mt-24">
+        <div class="container mx-auto px-6">
+            <div class="grid grid-cols-1 md:grid-cols-3 gap-6">
+                <!-- Spalte 1: Our services -->
+                <div class="bg-slate-800/50 p-8 rounded-2xl border border-white/5 reveal">
+                    <h3 class="text-2xl font-bold mb-6" data-i18n="grid_services_title">Unsere Leistungen</h3>
+                    <div class="grid grid-cols-1 gap-4 text-lg">
+                        <div class="flex items-center space-x-3 text-gray-400">
+                            <i class="fas fa-pen-nib text-brand-accent"></i>
+                            <span data-i18n="list_webdesign">Webdesign</span>
+                        </div>
+                        <div class="flex items-center space-x-3 text-gray-400">
+                            <i class="fas fa-code text-brand-accent"></i>
+                            <span data-i18n="list_webdev">Webentwicklung</span>
+                        </div>
+                        <div class="flex items-center space-x-3 text-gray-400">
+                            <i class="fas fa-columns text-brand-accent"></i>
+                            <span data-i18n="list_landing">Landing Pages</span>
+                        </div>
+                        <div class="flex items-center space-x-3 text-gray-400">
+                            <i class="fas fa-building text-brand-accent"></i>
+                            <span data-i18n="list_corporate">Firmenwebsites</span>
+                        </div>
+                        <div class="flex items-center space-x-3 text-gray-400">
+                            <i class="fas fa-mobile-alt text-brand-accent"></i>
+                            <span data-i18n="list_responsive">Responsives Design</span>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Spalte 2: Luna Advantage (REPLACED LATEST PROJECTS) -->
+                <div class="bg-slate-800/50 p-8 rounded-2xl border border-white/5 reveal" style="transition-delay: 100ms;">
+                    <h3 class="text-2xl font-bold mb-6 text-brand-secondary" data-i18n="grid_advantage_title">Der Luna-Vorteil</h3>
+                    <div class="space-y-6">
+                        <!-- Vorteil 1 -->
+                        <div class="flex items-start space-x-4">
+                            <div class="w-10 h-10 rounded-full bg-brand-secondary/20 flex items-center justify-center text-brand-secondary shrink-0 mt-1">
+                                <i class="fas fa-bolt"></i>
+                            </div>
+                            <div>
+                                <h4 class="font-bold text-white text-lg" data-i18n="adv_1_title">Fokus auf Geschwindigkeit</h4>
+                                <p class="text-gray-400 text-sm mt-1" data-i18n="adv_1_desc">Extrem kurze Ladezeiten für bessere Google-Rankings und Nutzererfahrung.</p>
+                            </div>
+                        </div>
+                        <!-- Vorteil 2 -->
+                        <div class="flex items-start space-x-4">
+                            <div class="w-10 h-10 rounded-full bg-emerald-500/20 flex items-center justify-center text-emerald-400 shrink-0 mt-1">
+                                <i class="fas fa-user-shield"></i>
+                            </div>
+                            <div>
+                                <h4 class="font-bold text-white text-lg" data-i18n="adv_2_title">Persönliche Betreuung</h4>
+                                <p class="text-gray-400 text-sm mt-1" data-i18n="adv_2_desc">Direkter Ansprechpartner statt Call-Center. Wir sind für Sie da.</p>
+                            </div>
+                        </div>
+                        <!-- Vorteil 3 -->
+                        <div class="flex items-start space-x-4">
+                            <div class="w-10 h-10 rounded-full bg-purple-500/20 flex items-center justify-center text-purple-400 shrink-0 mt-1">
+                                <i class="fas fa-check-circle"></i>
+                            </div>
+                            <div>
+                                <h4 class="font-bold text-white text-lg" data-i18n="adv_3_title">Alles aus einer Hand</h4>
+                                <p class="text-gray-400 text-sm mt-1" data-i18n="adv_3_desc">Von der Idee bis zum Live-Gang. Sie müssen sich um nichts kümmern.</p>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Spalte 3: Contact only -->
+                <div class="space-y-6 reveal" style="transition-delay: 200ms;">
+                    <!-- Contact us -->
+                    <div class="bg-brand-accent p-8 rounded-2xl flex flex-col justify-center h-full">
+                        <div class="mb-6">
+                            <h3 class="text-2xl font-bold text-brand-dark mb-2" data-i18n="grid_contact_title">Kontaktieren Sie uns</h3>
+                            <p class="text-brand-dark/80 text-lg" data-i18n="grid_contact_sub">Wir freuen uns auf Ihr Projekt.</p>
+                        </div>
+                        <a href="#contact" class="inline-block text-center w-full px-6 py-4 bg-brand-dark text-white font-bold rounded-xl hover:bg-brand-dark/90 transition-colors" data-i18n="grid_contact_btn">
+                            Email senden
+                        </a>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Portfolio Section -->
+    <section id="portfolio" class="py-20">
+        <div class="container mx-auto px-6">
+            <div class="flex flex-col md:flex-row justify-between items-end mb-12 reveal">
+                <div>
+                    <h2 class="text-3xl md:text-5xl font-bold mb-2" data-i18n="portfolio_title">Ausgewählte Projekte</h2>
+                    <p class="text-gray-400" data-i18n="portfolio_sub">Einblicke in unsere aktuelle Arbeit.</p>
+                </div>
+                <a href="#contact" class="hidden md:inline-block text-brand-accent hover:text-white transition-colors mt-4 md:mt-0">
+                    <span data-i18n="portfolio_link">Projekt anfragen</span> <i class="fas fa-arrow-right ml-2"></i>
+                </a>
+            </div>
+
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-8">
+                <!-- Project 1 -->
+                <div class="group relative overflow-hidden rounded-2xl reveal cursor-pointer">
+                    <div class="absolute inset-0 bg-gradient-to-t from-black/90 to-transparent z-10 opacity-60 group-hover:opacity-80 transition-opacity"></div>
+                    <img src="https://images.unsplash.com/photo-1460925895917-afdab827c52f?ixlib=rb-4.0.3&auto=format&fit=crop&w=800&q=80" alt="Project 1" class="w-full h-80 object-cover transform group-hover:scale-105 transition-transform duration-700">
+                    <div class="absolute bottom-0 left-0 p-8 z-20 translate-y-4 group-hover:translate-y-0 transition-transform duration-300">
+                        <span class="text-brand-accent text-sm font-bold uppercase tracking-wider mb-2 block" data-i18n="proj_1_cat">E-Commerce</span>
+                        <h3 class="text-2xl font-bold text-white">Fashion Store Vienna</h3>
+                        <p class="text-gray-300 mt-2 opacity-0 group-hover:opacity-100 transition-opacity duration-300 delay-100" data-i18n="proj_1_desc">Kompletter Redesign und Shopify Integration.</p>
+                    </div>
+                </div>
+
+                <!-- Project 2 -->
+                <div class="group relative overflow-hidden rounded-2xl reveal cursor-pointer">
+                    <div class="absolute inset-0 bg-gradient-to-t from-black/90 to-transparent z-10 opacity-60 group-hover:opacity-80 transition-opacity"></div>
+                    <img src="https://images.unsplash.com/photo-1551288049-bebda4e38f71?ixlib=rb-4.0.3&auto=format&fit=crop&w=800&q=80" alt="Project 2" class="w-full h-80 object-cover transform group-hover:scale-105 transition-transform duration-700">
+                    <div class="absolute bottom-0 left-0 p-8 z-20 translate-y-4 group-hover:translate-y-0 transition-transform duration-300">
+                        <span class="text-brand-secondary text-sm font-bold uppercase tracking-wider mb-2 block" data-i18n="proj_2_cat">Corporate Website</span>
+                        <h3 class="text-2xl font-bold text-white">Tech Solutions GmbH</h3>
+                        <p class="text-gray-300 mt-2 opacity-0 group-hover:opacity-100 transition-opacity duration-300 delay-100" data-i18n="proj_2_desc">B2B Website mit Kundenportal und Blog.</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- NEW GEMINI AI SECTION -->
+    <section id="ai-tool" class="py-20 relative bg-gradient-to-b from-brand-dark to-slate-900 border-t border-white/5">
+        <div class="absolute top-0 right-0 w-96 h-96 bg-brand-secondary/10 rounded-full blur-[100px] pointer-events-none"></div>
+        
+        <div class="container mx-auto px-6 relative z-10">
+            <div class="text-center mb-12 reveal">
+                <h2 class="text-3xl md:text-5xl font-bold mb-4" data-i18n="ai_title">Luna AI Creator</h2>
+                <p class="text-gray-400 max-w-2xl mx-auto" data-i18n="ai_sub">
+                    Lassen Sie sich inspirieren. Geben Sie Ihre Branche und Ihren Namen ein, und unsere KI generiert kreative Slogans für Ihren neuen Webauftritt.
+                </p>
+            </div>
+
+            <div class="max-w-3xl mx-auto bg-slate-800/80 backdrop-blur-md rounded-2xl border border-white/10 p-8 shadow-2xl reveal ai-glow">
+                <div class="grid grid-cols-1 md:grid-cols-2 gap-6 mb-6">
+                    <div>
+                        <label class="block text-sm font-bold text-gray-400 mb-2" data-i18n="ai_label_name">Unternehmensname</label>
+                        <input type="text" id="ai-business-name" class="w-full bg-black/40 border border-white/10 rounded-lg px-4 py-3 focus:border-brand-secondary focus:ring-1 focus:ring-brand-secondary outline-none transition-all text-white" placeholder="z.B. Luna Coffee" data-i18n="ai_ph_name">
+                    </div>
+                    <div>
+                        <label class="block text-sm font-bold text-gray-400 mb-2" data-i18n="ai_label_industry">Branche</label>
+                        <input type="text" id="ai-industry" class="w-full bg-black/40 border border-white/10 rounded-lg px-4 py-3 focus:border-brand-secondary focus:ring-1 focus:ring-brand-secondary outline-none transition-all text-white" placeholder="z.B. Café, Tech, Handwerk..." data-i18n="ai_ph_industry">
+                    </div>
+                </div>
+                
+                <button onclick="generateSlogans()" id="ai-generate-btn" class="w-full bg-gradient-to-r from-brand-secondary to-purple-600 hover:from-brand-secondary/90 hover:to-purple-500 text-white font-bold py-4 rounded-xl transition-all transform hover:-translate-y-1 shadow-lg shadow-purple-900/30 flex items-center justify-center">
+                    <span id="ai-btn-text" data-i18n="ai_btn">Slogans generieren</span>
+                </button>
+
+                <!-- Results Area -->
+                <div id="ai-results" class="hidden mt-8 pt-8 border-t border-white/10 animate-fade-in">
+                    <h3 class="text-xl font-bold text-white mb-4 flex items-center">
+                        <i class="fas fa-magic text-brand-secondary mr-2"></i> <span data-i18n="ai_result_title">Vorschläge für Sie:</span>
+                    </h3>
+                    <div id="ai-output" class="space-y-3">
+                        <!-- Slogans will appear here -->
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Process Section -->
+    <section id="process" class="py-20 bg-slate-800/30 border-y border-white/5">
+        <div class="container mx-auto px-6">
+            <div class="text-center mb-16 reveal">
+                <h2 class="text-3xl md:text-5xl font-bold mb-4" data-i18n="process_title">Der Weg zur neuen Website</h2>
+            </div>
+
+            <div class="grid grid-cols-1 md:grid-cols-4 gap-8">
+                <!-- Step 1 -->
+                <div class="text-center reveal">
+                    <div class="w-16 h-16 mx-auto bg-slate-800 rounded-full border-2 border-brand-accent flex items-center justify-center text-xl font-bold mb-4 shadow-[0_0_15px_rgba(56,189,248,0.3)]">1</div>
+                    <h3 class="text-lg font-bold mb-2" data-i18n="step_1_title">Analyse</h3>
+                    <p class="text-gray-400 text-sm" data-i18n="step_1_desc">Wir besprechen Ihre Ziele und definieren die Zielgruppe.</p>
+                </div>
+                <!-- Step 2 -->
+                <div class="text-center reveal" style="transition-delay: 100ms;">
+                    <div class="w-16 h-16 mx-auto bg-slate-800 rounded-full border-2 border-brand-secondary flex items-center justify-center text-xl font-bold mb-4">2</div>
+                    <h3 class="text-lg font-bold mb-2" data-i18n="step_2_title">Design</h3>
+                    <p class="text-gray-400 text-sm" data-i18n="step_2_desc">Erstellung eines modernen Designs nach Ihren Wünschen.</p>
+                </div>
+                <!-- Step 3 -->
+                <div class="text-center reveal" style="transition-delay: 200ms;">
+                    <div class="w-16 h-16 mx-auto bg-slate-800 rounded-full border-2 border-emerald-500 flex items-center justify-center text-xl font-bold mb-4">3</div>
+                    <h3 class="text-lg font-bold mb-2" data-i18n="step_3_title">Entwicklung</h3>
+                    <p class="text-gray-400 text-sm" data-i18n="step_3_desc">Technische Umsetzung, SEO-Optimierung und Tests.</p>
+                </div>
+                <!-- Step 4 -->
+                <div class="text-center reveal" style="transition-delay: 300ms;">
+                    <div class="w-16 h-16 mx-auto bg-slate-800 rounded-full border-2 border-white flex items-center justify-center text-xl font-bold mb-4">4</div>
+                    <h3 class="text-lg font-bold mb-2" data-i18n="step_4_title">Launch</h3>
+                    <p class="text-gray-400 text-sm" data-i18n="step_4_desc">Ihre Seite geht online unter Ihrer eigenen Domain.</p>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Contact Section -->
+    <section id="contact" class="py-20 relative overflow-hidden">
+        <!-- Decoration -->
+        <div class="absolute right-0 bottom-0 w-1/2 h-full bg-gradient-to-l from-brand-accent/5 to-transparent pointer-events-none"></div>
+
+        <div class="container mx-auto px-6">
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-16 items-center">
+                <div class="reveal">
+                    <h2 class="text-4xl md:text-5xl font-bold mb-6" data-i18n="contact_title">Lassen Sie uns etwas <br>Großartiges bauen.</h2>
+                    <p class="text-gray-400 mb-8 text-lg" data-i18n="contact_sub">
+                        Bereit für den nächsten Schritt? Kontaktieren Sie uns für ein unverbindliches Angebot.
+                    </p>
+                    
+                    <div class="space-y-6">
+                        <div class="flex items-center space-x-4">
+                            <div class="w-12 h-12 bg-slate-800 rounded-full flex items-center justify-center text-brand-accent">
+                                <i class="fas fa-envelope"></i>
+                            </div>
+                            <div>
+                                <p class="text-sm text-gray-500" data-i18n="contact_email_label">Email</p>
+                                <p class="text-lg font-semibold">info@lunastudio.at</p>
+                            </div>
+                        </div>
+                        <div class="flex items-center space-x-4">
+                            <div class="w-12 h-12 bg-slate-800 rounded-full flex items-center justify-center text-brand-secondary">
+                                <i class="fas fa-map-marker-alt"></i>
+                            </div>
+                            <div>
+                                <p class="text-sm text-gray-500" data-i18n="contact_loc_label">Standort</p>
+                                <p class="text-lg font-semibold" data-i18n="contact_loc_text">Wien, Österreich</p>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="bg-slate-800/50 p-8 rounded-3xl border border-white/10 backdrop-blur-sm reveal">
+                    <form id="contactForm" onsubmit="handleSubmit(event)" class="space-y-6">
+                        <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+                            <div class="space-y-2">
+                                <label class="text-sm font-semibold text-gray-400" data-i18n="form_name">Name</label>
+                                <input type="text" required class="w-full bg-brand-dark/50 border border-white/10 rounded-lg px-4 py-3 focus:outline-none focus:border-brand-accent transition-colors" placeholder="Max Mustermann" data-i18n="form_name_ph">
+                            </div>
+                            <div class="space-y-2">
+                                <label class="text-sm font-semibold text-gray-400" data-i18n="form_email">Email</label>
+                                <input type="email" required class="w-full bg-brand-dark/50 border border-white/10 rounded-lg px-4 py-3 focus:outline-none focus:border-brand-accent transition-colors" placeholder="max@beispiel.at" data-i18n="form_email_ph">
+                            </div>
+                        </div>
+                        <div class="space-y-2">
+                            <label class="text-sm font-semibold text-gray-400" data-i18n="form_service">Dienstleistung</label>
+                            <select class="w-full bg-brand-dark/50 border border-white/10 rounded-lg px-4 py-3 focus:outline-none focus:border-brand-accent transition-colors text-gray-300">
+                                <option data-i18n="opt_new_web">Neue Website</option>
+                                <option data-i18n="opt_redesign">Redesign</option>
+                                <option data-i18n="opt_shop">E-Commerce / Shop</option>
+                                <option data-i18n="opt_other">Anderes</option>
+                            </select>
+                        </div>
+                        <div class="space-y-2">
+                            <label class="text-sm font-semibold text-gray-400" data-i18n="form_msg">Nachricht</label>
+                            <textarea rows="4" required class="w-full bg-brand-dark/50 border border-white/10 rounded-lg px-4 py-3 focus:outline-none focus:border-brand-accent transition-colors" placeholder="Erzählen Sie uns von Ihrem Projekt..." data-i18n="form_msg_ph"></textarea>
+                        </div>
+                        <button type="submit" class="w-full bg-gradient-to-r from-brand-accent to-brand-secondary py-4 rounded-lg font-bold text-lg hover:shadow-lg hover:shadow-brand-accent/20 transition-all transform hover:-translate-y-1" data-i18n="form_btn">
+                            Nachricht senden
+                        </button>
+                    </form>
+                    <!-- Success Message (Hidden by default) -->
+                    <div id="successMessage" class="hidden mt-4 p-4 bg-emerald-500/20 border border-emerald-500 rounded-lg text-emerald-400 text-center">
+                        <i class="fas fa-check-circle mr-2"></i> <span data-i18n="form_success">Vielen Dank! Wir melden uns in Kürze.</span>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Footer -->
+    <footer class="bg-black py-12 border-t border-white/10">
+        <div class="container mx-auto px-6">
+            <div class="flex flex-col md:flex-row justify-between items-center">
+                <div class="mb-6 md:mb-0">
+                    <!-- Footer Logo -->
+                    <a href="#" class="flex items-center gap-3 group">
+                        <span class="text-xl font-bold tracking-tighter text-white">
+                            LUNA<span class="text-brand-accent">STUDIO</span>
+                        </span>
+                    </a>
+                    <p class="text-gray-500 text-sm mt-4 ml-1" data-i18n="footer_sub">Webdesign & Development made in Austria.</p>
+                </div>
+                <div class="flex space-x-6 text-gray-400">
+                    <a href="#" class="hover:text-white transition-colors"><i class="fab fa-instagram text-xl"></i></a>
+                </div>
+            </div>
+            <hr class="border-white/10 my-8">
+            <div class="flex flex-col md:flex-row justify-between text-sm text-gray-600">
+                <p>&copy; 2024 Luna Studio. <span data-i18n="footer_rights">Alle Rechte vorbehalten.</span></p>
+                <div class="flex space-x-6 mt-4 md:mt-0 cursor-pointer">
+                    <a onclick="openModal('imprint')" class="hover:text-gray-400" data-i18n="footer_imprint">Impressum</a>
+                    <a onclick="openModal('privacy')" class="hover:text-gray-400" data-i18n="footer_privacy">Datenschutz</a>
+                    <a onclick="openModal('terms')" class="hover:text-gray-400" data-i18n="footer_terms">AGB</a>
+                </div>
+            </div>
+        </div>
+    </footer>
+
+    <!-- Legal Modal (Hidden by default) -->
+    <div id="legal-modal" class="fixed inset-0 z-[60] hidden bg-black/90 backdrop-blur-sm overflow-y-auto" aria-labelledby="modal-title" role="dialog" aria-modal="true">
+        <div class="min-h-screen px-4 text-center">
+            <!-- This element is to trick the browser into centering the modal contents. -->
+            <span class="inline-block h-screen align-middle" aria-hidden="true">&#8203;</span>
+            
+            <div class="inline-block w-full max-w-2xl p-6 my-8 text-left align-middle transition-all transform bg-slate-900 border border-white/10 rounded-2xl shadow-xl relative">
+                <!-- Close Button -->
+                <button onclick="closeModal()" class="absolute top-4 right-4 text-gray-400 hover:text-white transition-colors">
+                    <i class="fas fa-times text-xl"></i>
+                </button>
+                
+                <!-- Content -->
+                <div id="modal-content" class="text-gray-300 space-y-4 text-sm leading-relaxed">
+                    <!-- Content will be injected here via JS -->
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Scripts -->
+    <script>
+        // --- Translations Config ---
+        const translations = {
+            de: {
+                nav_home: "Start",
+                nav_services: "Leistungen",
+                nav_portfolio: "Portfolio",
+                nav_process: "Ablauf",
+                nav_contact_btn: "Projekt starten",
+                nav_contact_mobile: "Kontakt",
+                hero_line1: "Wir verwirklichen Ihre",
+                hero_line2: "digitale Vision.",
+                hero_subtext: "Luna Studio entwickelt maßgeschneiderte Websites, die nicht nur gut aussehen, sondern Ihr Geschäft voranbringen. Modern, schnell und effektiv.",
+                hero_btn_work: "Arbeiten ansehen",
+                
+                grid_services_title: "Unsere Leistungen",
+                list_webdesign: "Webdesign",
+                list_webdev: "Webentwicklung",
+                list_landing: "Landing Pages",
+                list_corporate: "Firmenwebsites",
+                list_responsive: "Responsives Design",
+
+                grid_advantage_title: "Der Luna-Vorteil",
+                adv_1_title: "Fokus auf Geschwindigkeit",
+                adv_1_desc: "Extrem kurze Ladezeiten für bessere Google-Rankings und Nutzererfahrung.",
+                adv_2_title: "Persönliche Betreuung",
+                adv_2_desc: "Direkter Ansprechpartner statt Call-Center. Wir sind für Sie da.",
+                adv_3_title: "Alles aus einer Hand",
+                adv_3_desc: "Von der Idee bis zum Live-Gang. Sie müssen sich um nichts kümmern.",
+                
+                grid_contact_title: "Kontaktieren Sie uns",
+                grid_contact_sub: "Wir freuen uns auf Ihr Projekt.",
+                grid_contact_btn: "Email senden",
+                
+                ai_title: "Luna AI Creator",
+                ai_sub: "Lassen Sie sich inspirieren. Geben Sie Ihre Branche und Ihren Namen ein, und unsere KI generiert kreative Slogans für Ihren neuen Webauftritt.",
+                ai_label_name: "Unternehmensname",
+                ai_label_industry: "Branche",
+                ai_ph_name: "z.B. Luna Coffee",
+                ai_ph_industry: "z.B. Café, Tech, Handwerk...",
+                ai_btn: "Slogans generieren",
+                ai_btn_loading: "Kreative Magie läuft...",
+                ai_result_title: "Vorschläge für Sie:",
+                
+                portfolio_title: "Ausgewählte Projekte",
+                portfolio_sub: "Einblicke in unsere aktuelle Arbeit.",
+                portfolio_link: "Projekt anfragen",
+                proj_1_cat: "E-Commerce",
+                proj_1_desc: "Kompletter Redesign und Shopify Integration.",
+                proj_2_cat: "Corporate Website",
+                proj_2_desc: "B2B Website mit Kundenportal und Blog.",
+                process_title: "Der Weg zur neuen Website",
+                step_1_title: "Analyse",
+                step_1_desc: "Wir besprechen Ihre Ziele und definieren die Zielgruppe.",
+                step_2_title: "Design",
+                step_2_desc: "Erstellung eines modernen Designs nach Ihren Wünschen.",
+                step_3_title: "Entwicklung",
+                step_3_desc: "Technische Umsetzung, SEO-Optimierung und Tests.",
+                step_4_title: "Launch",
+                step_4_desc: "Ihre Seite geht online unter Ihrer eigenen Domain.",
+                contact_title: "Lassen Sie uns etwas <br>Großartiges bauen.",
+                contact_sub: "Bereit für den nächsten Schritt? Kontaktieren Sie uns für ein unverbindliches Angebot.",
+                contact_email_label: "Email",
+                contact_loc_label: "Standort",
+                contact_loc_text: "Wien, Österreich",
+                form_name: "Name",
+                form_name_ph: "Max Mustermann",
+                form_email: "Email",
+                form_email_ph: "max@beispiel.at",
+                form_service: "Dienstleistung",
+                opt_new_web: "Neue Website",
+                opt_redesign: "Redesign",
+                opt_shop: "E-Commerce / Shop",
+                opt_other: "Anderes",
+                form_msg: "Nachricht",
+                form_msg_ph: "Erzählen Sie uns von Ihrem Projekt...",
+                form_btn: "Nachricht senden",
+                form_success: "Vielen Dank! Wir melden uns in Kürze.",
+                footer_sub: "Webdesign & Development made in Austria.",
+                footer_rights: "Alle Rechte vorbehalten.",
+                footer_imprint: "Impressum",
+                footer_privacy: "Datenschutz",
+                footer_terms: "AGB"
+            },
+            en: {
+                nav_home: "Home",
+                nav_services: "Services",
+                nav_portfolio: "Portfolio",
+                nav_process: "Process",
+                nav_contact_btn: "Start Project",
+                nav_contact_mobile: "Contact",
+                hero_line1: "We realize your",
+                hero_line2: "digital vision.",
+                hero_subtext: "Luna Studio develops tailored websites that don't just look good but drive your business forward. Modern, fast, and effective.",
+                hero_btn_work: "View Work",
+                
+                grid_services_title: "Our Services",
+                list_webdesign: "Webdesign",
+                list_webdev: "Web Development",
+                list_landing: "Landing Pages",
+                list_corporate: "Corporate Websites",
+                list_responsive: "Responsive Design",
+
+                grid_advantage_title: "The Luna Advantage",
+                adv_1_title: "Focus on Speed",
+                adv_1_desc: "Extremely fast loading times for better Google rankings and user experience.",
+                adv_2_title: "Personal Support",
+                adv_2_desc: "Direct contact instead of a call center. We are here for you.",
+                adv_3_title: "All from One Source",
+                adv_3_desc: "From concept to launch. You don't have to worry about anything.",
+                
+                grid_contact_title: "Contact Us",
+                grid_contact_sub: "We are looking forward to your project.",
+                grid_contact_btn: "Send Email",
+
+                ai_title: "Luna AI Creator",
+                ai_sub: "Get inspired. Enter your industry and business name, and our AI will generate creative slogans for your new web presence.",
+                ai_label_name: "Business Name",
+                ai_label_industry: "Industry",
+                ai_ph_name: "e.g., Luna Coffee",
+                ai_ph_industry: "e.g., Café, Tech, Construction...",
+                ai_btn: "Generate Slogans",
+                ai_btn_loading: "Creative magic working...",
+                ai_result_title: "Suggestions for you:",
+                
+                portfolio_title: "Selected Projects",
+                portfolio_sub: "Insights into our current work.",
+                portfolio_link: "Request Project",
+                proj_1_cat: "E-Commerce",
+                proj_1_desc: "Complete redesign and Shopify integration.",
+                proj_2_cat: "Corporate Website",
+                proj_2_desc: "B2B website with customer portal and blog.",
+                process_title: "The Path to a New Website",
+                step_1_title: "Analysis",
+                step_1_desc: "We discuss your goals and define the target audience.",
+                step_2_title: "Design",
+                step_2_desc: "Creation of a modern design according to your wishes.",
+                step_3_title: "Development",
+                step_3_desc: "Technical implementation, SEO optimization, and testing.",
+                step_4_title: "Launch",
+                step_4_desc: "Your site goes online under your own domain.",
+                contact_title: "Let's build something <br>great.",
+                contact_sub: "Ready for the next step? Contact us for a non-binding offer.",
+                contact_email_label: "Email",
+                contact_loc_label: "Location",
+                contact_loc_text: "Vienna, Austria",
+                form_name: "Name",
+                form_name_ph: "John Doe",
+                form_email: "Email",
+                form_email_ph: "john@example.com",
+                form_service: "Service",
+                opt_new_web: "New Website",
+                opt_redesign: "Redesign",
+                opt_shop: "E-Commerce / Shop",
+                opt_other: "Other",
+                form_msg: "Message",
+                form_msg_ph: "Tell us about your project...",
+                form_btn: "Send Message",
+                form_success: "Thank you! We will get back to you shortly.",
+                footer_sub: "Webdesign & Development made in Austria.",
+                footer_rights: "All rights reserved.",
+                footer_imprint: "Imprint",
+                footer_privacy: "Privacy",
+                footer_terms: "Terms"
+            }
+        };
+
+        // --- Legal Content ---
+        const legalContent = {
+            de: {
+                imprint: `
+                    <h2 class="text-2xl font-bold mb-4">Impressum</h2>
+                    <p class="mb-2"><strong>Luna Studio</strong></p>
+                    <p class="mb-4">Lars Ender<br>Schönbrunner Straße 65<br>1050 Wien<br>Österreich</p>
+                    <p class="mb-2"><strong>Kontakt:</strong></p>
+                    <p class="mb-4">Email: info@lunastudio.at</p>
+                `,
+                privacy: `
+                    <h2 class="text-2xl font-bold mb-4">Datenschutzerklärung</h2>
+                    <p class="mb-4">Wir legen großen Wert auf den Schutz Ihrer Daten. Nachfolgend informieren wir Sie über die Erhebung personenbezogener Daten bei Nutzung unserer Website.</p>
+                    <h3 class="text-xl font-semibold mb-2">1. Verantwortlicher</h3>
+                    <p class="mb-4">Lars Ender, Schönbrunner Straße 65, 1050 Wien, info@lunastudio.at</p>
+                    <h3 class="text-xl font-semibold mb-2">2. Erhebung von Daten</h3>
+                    <p class="mb-4">Beim Aufrufen unserer Website werden durch den auf Ihrem Endgerät zum Einsatz kommenden Browser automatisch Informationen an den Server unserer Website gesendet. Diese Informationen werden temporär in einem sog. Logfile gespeichert.</p>
+                    <h3 class="text-xl font-semibold mb-2">3. Kontaktformular</h3>
+                    <p class="mb-4">Bei Fragen jeglicher Art bieten wir Ihnen die Möglichkeit, über ein auf der Website bereitgestelltes Formular Kontakt mit uns aufzunehmen. Dabei ist die Angabe einer gültigen E-Mail-Adresse erforderlich.</p>
+                `,
+                terms: `
+                    <h2 class="text-2xl font-bold mb-6">Allgemeine Geschäftsbedingungen (AGB) – Luna Studio</h2>
+                    
+                    <h3 class="text-lg font-bold mb-2">§ 1 Geltungsbereich</h3>
+                    <p class="mb-4">Diese Geschäftsbedingungen gelten für alle gegenwärtigen und zukünftigen Geschäftsbeziehungen zwischen Luna Studio (im Folgenden "Auftragnehmer") und dem Kunden (Auftraggeber). Abweichende Bedingungen des Kunden werden nicht anerkannt. Sitz des Auftragnehmers ist Österreich.</p>
+                    
+                    <h3 class="text-lg font-bold mb-2">§ 2 Leistungsumfang & Abschluss</h3>
+                    <p class="mb-4">Der Auftragnehmer erstellt für den Kunden eine Website auf Basis der im Angebot beschriebenen Leistungen.<br>
+                    <strong>Leistungsabgrenzung:</strong> Sofern nicht ausdrücklich anders vereinbart, ist das Projekt mit der Übergabe der fertigen Website abgeschlossen ("Werkvertrag"). Eine laufende Wartung, Pflege oder Updates nach der Übergabe sind <strong>nicht</strong> geschuldet. Diese können separat beauftragt werden.<br>
+                    Die Erstellung von Texten, Logos oder Marketing-Maßnahmen (SEO) gehören nur zum Leistungsumfang, wenn sie explizit im Angebot aufgeführt sind.</p>
+                    
+                    <h3 class="text-lg font-bold mb-2">§ 3 Mitwirkungspflichten & Verzögerung durch den Kunden</h3>
+                    <p class="mb-4">Der Kunde liefert alle nötigen Inhalte (Texte, Bilder, Zugangsdaten) zeitgerecht.<br>
+                    <strong>Verzögerung:</strong> Kommt der Kunde seiner Mitwirkungspflicht nicht nach (z.B. liefert keine Texte), und verzögert sich das Projekt dadurch um mehr als 14 Tage, ist der Auftragnehmer berechtigt, die bisher erbrachten Leistungen (z.B. das bereits erstellte Design/Gerüst) <strong>zwischenabzurechnen</strong>. Der Auftragnehmer muss nicht unbezahlt warten, bis der Kunde Zeit findet.</p>
+                    
+                    <h3 class="text-lg font-bold mb-2">§ 4 Abnahme</h3>
+                    <p class="mb-4">Nach Fertigstellung fordert der Auftragnehmer zur Abnahme auf. Wesentliche Mängel werden vom Auftragnehmer behoben.<br>
+                    Geschmacksänderungen nach bereits erfolgter Freigabe des Designs ("Das Rot gefällt mir doch nicht") sind keine Mängel und müssen als Zusatzaufwand bezahlt werden.</p>
+                    
+                    <h3 class="text-lg font-bold mb-2">§ 5 Vergütung & Zahlungsbedingungen</h3>
+                    <p class="mb-4">Es gelten die im Angebot vereinbarten Preise. Alle Preise verstehen sich in Euro.<br>
+                    <strong>Zahlungsplan:</strong> Sofern nicht anders vereinbart, gilt folgende Staffelung als branchenüblich:<br>
+                    - <strong>50% Anzahlung</strong> bei Auftragserteilung (Projektstart erfolgt erst nach Geldeingang).<br>
+                    - <strong>50% Restzahlung</strong> nach Fertigstellung und Abnahme, jedoch <strong>vor</strong> der endgültigen Live-Schaltung (Upload auf den Kundenserver/Domainumzug).<br>
+                    Zusätzliche Änderungswünsche nach der Abnahme werden nach dem aktuellen Stundensatz des Auftragnehmers verrechnet.</p>
+                    
+                    <h3 class="text-lg font-bold mb-2">§ 6 Urheberrecht & Nutzung</h3>
+                    <p class="mb-4">Der Kunde erhält mit vollständiger Bezahlung das uneingeschränkte Nutzungsrecht an der Website. Offene Dateien (z.B. Photoshop-Dateien, Quellcodes von Eigenentwicklungen) müssen nur herausgegeben werden, wenn dies ausdrücklich vereinbart wurde. Der Auftragnehmer darf die erstellte Website als Referenz im eigenen Portfolio (Website, Social Media) präsentieren.</p>
+                    
+                    <h3 class="text-lg font-bold mb-2">§ 7 Gewährleistung & Haftung</h3>
+                    <p class="mb-4">Es gelten die gesetzlichen Gewährleistungsbestimmungen nach österreichischem Recht. Der Auftragnehmer haftet nicht für die rechtliche Zulässigkeit der Inhalte (z.B. Bilder/Texte des Kunden) oder für technische Ausfälle, die im Verantwortungsbereich des Hosting-Providers liegen.</p>
+                    
+                    <h3 class="text-lg font-bold mb-2">§ 8 Schlussbestimmungen</h3>
+                    <p class="mb-4">Es gilt österreichisches Recht. Erfüllungsort und Gerichtsstand ist der Sitz des Auftragnehmers (Wien).</p>
+                `
+            },
+            en: {
+                imprint: `
+                    <h2 class="text-2xl font-bold mb-4">Imprint</h2>
+                    <p class="mb-2"><strong>Luna Studio</strong></p>
+                    <p class="mb-4">Lars Ender<br>Schönbrunner Straße 65<br>1050 Vienna<br>Austria</p>
+                    <p class="mb-2"><strong>Contact:</strong></p>
+                    <p class="mb-4">Email: info@lunastudio.at</p>
+                `,
+                privacy: `
+                    <h2 class="text-2xl font-bold mb-4">Privacy Policy</h2>
+                    <p class="mb-4">We value the protection of your data. Below we inform you about the collection of personal data when using our website.</p>
+                    <h3 class="text-xl font-semibold mb-2">1. Controller</h3>
+                    <p class="mb-4">Lars Ender, Schönbrunner Straße 65, 1050 Vienna, info@lunastudio.at</p>
+                `,
+                terms: `
+                    <h2 class="text-2xl font-bold mb-4">Terms & Conditions</h2>
+                    <p class="mb-4">Please note that the German version of the Terms and Conditions applies.</p>
+                    <hr class="border-white/20 my-4">
+                    <p class="italic text-gray-400">See German version for full text.</p>
+                `
+            }
+        };
+
+        // --- Modal Logic ---
+        function openModal(type) {
+            const currentLang = document.getElementById('btn-de').classList.contains('lang-active') ? 'de' : 'en';
+            const content = legalContent[currentLang][type];
+            document.getElementById('modal-content').innerHTML = content;
+            
+            const modal = document.getElementById('legal-modal');
+            modal.classList.remove('hidden');
+            setTimeout(() => {
+                modal.classList.add('opacity-100');
+            }, 10);
+            
+            document.body.style.overflow = 'hidden';
+        }
+
+        function closeModal() {
+            const modal = document.getElementById('legal-modal');
+            modal.classList.remove('opacity-100');
+            
+            setTimeout(() => {
+                modal.classList.add('hidden');
+            }, 300);
+            
+            document.body.style.overflow = '';
+        }
+
+        document.getElementById('legal-modal').addEventListener('click', function(e) {
+            if (e.target === this || e.target.querySelector('.align-middle') === e.target) {
+                closeModal();
+            }
+        });
+
+        // --- Language Switching Logic ---
+        function switchLanguage(lang) {
+            const elements = document.querySelectorAll('[data-i18n]');
+            
+            elements.forEach(el => {
+                const key = el.getAttribute('data-i18n');
+                if (translations[lang][key]) {
+                    if (el.tagName === 'INPUT' || el.tagName === 'TEXTAREA') {
+                        el.placeholder = translations[lang][key];
+                    } else {
+                        el.innerHTML = translations[lang][key];
+                    }
+                }
+            });
+
+            if(lang === 'de') {
+                document.getElementById('btn-de').classList.add('lang-active');
+                document.getElementById('btn-de').classList.remove('lang-inactive');
+                document.getElementById('btn-en').classList.add('lang-inactive');
+                document.getElementById('btn-en').classList.remove('lang-active');
+            } else {
+                document.getElementById('btn-en').classList.add('lang-active');
+                document.getElementById('btn-en').classList.remove('lang-inactive');
+                document.getElementById('btn-de').classList.add('lang-inactive');
+                document.getElementById('btn-de').classList.remove('lang-active');
+            }
+        }
+
+        // --- Gemini API Integration ---
+        async function generateSlogans() {
+            const name = document.getElementById('ai-business-name').value;
+            const industry = document.getElementById('ai-industry').value;
+            const outputDiv = document.getElementById('ai-output');
+            const resultsDiv = document.getElementById('ai-results');
+            const btn = document.getElementById('ai-generate-btn');
+            const btnText = document.getElementById('ai-btn-text');
+
+            if (!name || !industry) {
+                alert("Bitte füllen Sie beide Felder aus.");
+                return;
+            }
+
+            // Determine language for Prompt
+            const currentLang = document.getElementById('btn-de').classList.contains('lang-active') ? 'de' : 'en';
+            const loadingText = translations[currentLang].ai_btn_loading;
+            
+            // UI Loading State
+            const originalBtnContent = btnText.innerHTML;
+            btnText.innerHTML = `<div class="ai-loader"></div> ${loadingText}`;
+            btn.disabled = true;
+
+            const apiKey = ""; // Runtime key
+            
+            const prompt = currentLang === 'de' 
+                ? `Erstelle 5 kurze, kreative und moderne Slogans für ein Unternehmen namens "${name}" in der Branche "${industry}". Gib nur die Slogans als einfache Liste aus, ohne Nummerierung oder Anführungszeichen.`
+                : `Generate 5 short, creative, and modern slogans for a business named "${name}" in the "${industry}" industry. Output only the slogans as a simple list, without numbering or quotes.`;
+
+            const url = `https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash-preview-09-2025:generateContent?key=${apiKey}`;
+
+            const payload = {
+                contents: [{
+                    parts: [{
+                        text: prompt
+                    }]
+                }]
+            };
+
+            // exponential backoff helper
+            const callApi = async (retries = 3, delay = 1000) => {
+                try {
+                    const response = await fetch(url, {
+                        method: 'POST',
+                        headers: {
+                            'Content-Type': 'application/json'
+                        },
+                        body: JSON.stringify(payload)
+                    });
+
+                    if (!response.ok) throw new Error(`HTTP error! status: ${response.status}`);
+                    return await response.json();
+                } catch (error) {
+                    if (retries > 0) {
+                        await new Promise(resolve => setTimeout(resolve, delay));
+                        return callApi(retries - 1, delay * 2);
+                    } else {
+                        throw error;
+                    }
+                }
+            };
+
+            try {
+                const data = await callApi();
+                const text = data.candidates[0].content.parts[0].text;
+                
+                // Process output (split by newlines and create list items)
+                const lines = text.split('\n').filter(line => line.trim() !== '');
+                
+                let html = '';
+                lines.forEach(line => {
+                    // Remove potential leading dashes or bullets
+                    const cleanLine = line.replace(/^[\d\-\.\•\*\s]+/, '');
+                    html += `
+                        <div class="p-4 bg-brand-dark/50 border border-white/5 rounded-lg hover:border-brand-secondary/50 transition-colors flex items-center group">
+                            <i class="fas fa-quote-left text-brand-secondary opacity-50 mr-3 group-hover:opacity-100"></i>
+                            <span class="text-lg font-medium text-white">${cleanLine}</span>
+                        </div>
+                    `;
+                });
+
+                outputDiv.innerHTML = html;
+                resultsDiv.classList.remove('hidden');
+                
+            } catch (error) {
+                console.error('API Error:', error);
+                outputDiv.innerHTML = `<p class="text-red-400">Entschuldigung, es gab einen Fehler bei der Generierung. Bitte versuchen Sie es erneut.</p>`;
+                resultsDiv.classList.remove('hidden');
+            } finally {
+                // Reset Button
+                btnText.innerHTML = originalBtnContent;
+                btn.disabled = false;
+            }
+        }
+
+        // --- Existing Scripts ---
+
+        // Mobile Menu Toggle
+        const btn = document.getElementById('mobile-menu-btn');
+        const menu = document.getElementById('mobile-menu');
+
+        btn.addEventListener('click', () => {
+            menu.classList.toggle('hidden');
+        });
+
+        // Close mobile menu when clicking a link
+        document.querySelectorAll('.mobile-link').forEach(link => {
+            link.addEventListener('click', () => {
+                menu.classList.add('hidden');
+            });
+        });
+
+        // Scroll Animation (Intersection Observer)
+        const observerOptions = {
+            threshold: 0.1
+        };
+
+        const observer = new IntersectionObserver((entries) => {
+            entries.forEach(entry => {
+                if (entry.isIntersecting) {
+                    entry.target.classList.add('active');
+                }
+            });
+        }, observerOptions);
+
+        document.querySelectorAll('.reveal').forEach(el => {
+            observer.observe(el);
+        });
+
+        // Sticky Navbar effect
+        const navbar = document.getElementById('navbar');
+        window.addEventListener('scroll', () => {
+            if (window.scrollY > 50) {
+                navbar.classList.add('shadow-lg');
+                navbar.classList.replace('bg-brand-dark/90', 'bg-brand-dark/95');
+            } else {
+                navbar.classList.remove('shadow-lg');
+                navbar.classList.replace('bg-brand-dark/95', 'bg-brand-dark/90');
+            }
+        });
+
+        // Form Handling Simulation
+        function handleSubmit(e) {
+            e.preventDefault();
+            const btn = e.target.querySelector('button');
+            const originalText = btn.innerText;
+            
+            // Get current lang for button loading text
+            const currentLang = document.getElementById('btn-de').classList.contains('lang-active') ? 'de' : 'en';
+            btn.innerText = currentLang === 'de' ? 'Wird gesendet...' : 'Sending...';
+            
+            btn.disabled = true;
+            btn.classList.add('opacity-75');
+
+            // Simulate API call
+            setTimeout(() => {
+                document.getElementById('contactForm').classList.add('hidden');
+                document.getElementById('successMessage').classList.remove('hidden');
+            }, 1500);
+        }
+    </script>
+</body>
+</html>
